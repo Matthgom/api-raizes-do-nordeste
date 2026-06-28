@@ -18,7 +18,7 @@ A API foi desenvolvida utilizando Python, FastAPI, SQLite, SQLAlchemy e autentic
 
 O código-fonte da API está disponível no repositório público:
 
-LINK_DO_GITHUB_AQUI
+https://github.com/Matthgom/api-raizes-do-nordeste
 
 O repositório contém:
 
