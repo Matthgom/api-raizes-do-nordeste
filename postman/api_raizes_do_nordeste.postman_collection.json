@@ -1,0 +1,481 @@
+{
+  "info": {
+    "name": "API Raizes do Nordeste",
+    "_postman_id": "api-raizes-do-nordeste",
+    "description": "Coleção de testes da API Raízes do Nordeste. Contém autenticação, fluxo principal Pedido → Pagamento mock → Atualização de status e cenários negativos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "unidade_id",
+      "value": "1"
+    },
+    {
+      "key": "produto_id",
+      "value": "1"
+    },
+    {
+      "key": "estoque_id",
+      "value": "1"
+    },
+    {
+      "key": "pedido_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "T01 - Cadastrar usuario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/usuarios/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Administrador\",\n  \"email\": \"admin@email.com\",\n  \"senha\": \"123456\",\n  \"perfil\": \"admin\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T02 - Login valido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.access_token) {",
+              "    pm.collectionVariables.set('token', json.access_token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "admin@email.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "text"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "T03 - Usuario autenticado",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/auth/me"
+      }
+    },
+    {
+      "name": "T04 - Listar usuarios sem token",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/usuarios/"
+      }
+    },
+    {
+      "name": "T05 - Criar unidade",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "    pm.collectionVariables.set('unidade_id', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/unidades/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Unidade Recife\",\n  \"cidade\": \"Recife\",\n  \"estado\": \"PE\",\n  \"canal\": \"loja_fisica\"\n}"
+        }
+      }
+    },
+    {
+      "name": "T06 - Criar produto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "    pm.collectionVariables.set('produto_id', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/produtos/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Rapadura\",\n  \"descricao\": \"Rapadura tradicional nordestina\",\n  \"categoria\": \"Doces\",\n  \"preco\": 8.5\n}"
+        }
+      }
+    },
+    {
+      "name": "T07 - Criar estoque",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "    pm.collectionVariables.set('estoque_id', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/estoques/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"produto_id\": {{produto_id}},\n  \"unidade_id\": {{unidade_id}},\n  \"quantidade\": 50\n}"
+        }
+      }
+    },
+    {
+      "name": "T08 - Atualizar estoque",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/estoques/{{estoque_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantidade\": 50\n}"
+        }
+      }
+    },
+    {
+      "name": "T09 - Criar pedido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.id) {",
+              "    pm.collectionVariables.set('pedido_id', json.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/pedidos/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidade_id\": {{unidade_id}},\n  \"cliente_nome\": \"Cliente Teste\",\n  \"canal\": \"loja_fisica\",\n  \"itens\": [\n    {\n      \"produto_id\": {{produto_id}},\n      \"quantidade\": 2\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "T10 - Consultar estoque apos baixa",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/estoques/{{estoque_id}}"
+      }
+    },
+    {
+      "name": "T11 - Pagamento mock aprovado",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/pagamentos/mock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedido_id\": {{pedido_id}},\n  \"metodo\": \"pix\",\n  \"aprovado\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "T12 - Consultar pedido pago",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/pedidos/{{pedido_id}}"
+      }
+    },
+    {
+      "name": "T13 - Produto preco invalido",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/produtos/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Produto Inválido\",\n  \"descricao\": \"Teste de preço inválido\",\n  \"categoria\": \"Teste\",\n  \"preco\": 0\n}"
+        }
+      }
+    },
+    {
+      "name": "T14 - Estoque negativo",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/estoques/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"produto_id\": {{produto_id}},\n  \"unidade_id\": {{unidade_id}},\n  \"quantidade\": -10\n}"
+        }
+      }
+    },
+    {
+      "name": "T15 - Pedido com estoque insuficiente",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/pedidos/",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unidade_id\": {{unidade_id}},\n  \"cliente_nome\": \"Cliente Estoque Insuficiente\",\n  \"canal\": \"loja_fisica\",\n  \"itens\": [\n    {\n      \"produto_id\": {{produto_id}},\n      \"quantidade\": 1000\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "T16 - Pagamento duplicado",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/pagamentos/mock",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pedido_id\": {{pedido_id}},\n  \"metodo\": \"pix\",\n  \"aprovado\": true\n}"
+        }
+      }
+    }
+  ]
+}
